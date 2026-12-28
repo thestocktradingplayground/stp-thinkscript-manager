@@ -1,0 +1,64 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+          - platform: macos-13
+            target: x86_64-apple-darwin
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Tauri app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'STP ThinkScript Manager ${{ github.ref_name }}'
+          releaseBody: |
+            ## STP ThinkScript Manager — Free Community Edition
+
+            Download the installer for your platform:
+            - **Windows**: `.exe` (NSIS installer) or `.msi`
+            - **macOS Apple Silicon**: `.dmg` (M1/M2/M3)
+            - **macOS Intel**: `.dmg`
+
+            ### What's included
+            - Automatically discovers all ThinkScripts from your thinkorswim installation
+            - 4 script types: Studies, Strategies, Custom Columns, Stock Hacker Scans
+            - Export individual scripts or all as ZIP
+            - Search and filter
+            - Dependency analysis
+            - Free. No account. No internet required. All local.
+          releaseDraft: true
+          prerelease: false
+          args: --target ${{ matrix.target }}

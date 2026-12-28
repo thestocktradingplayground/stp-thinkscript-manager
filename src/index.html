@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STP ThinkScript Manager</title>
+</head>
+<body>
+  <div style="background:#cc0000;color:#ffffff;font-size:15px;font-weight:bold;padding:8px 16px;text-align:center;">This program only pulls ThinkScripts from TOS — You have to upload through TOS</div>
+  <div class="titlebar">
+    <div>
+      <span class="name">STP ThinkScript Manager</span>
+      <span class="edition">Free Community Edition</span>
+    </div>
+    <div class="status">
+      <span id="script-count">0 scripts</span>
+      <span class="healthy" id="db-status">Ready</span>
+      <span>v0.1.0</span>
+      <span id="btn-help" style="color:#58a6ff;cursor:pointer;margin-left:12px;text-decoration:underline;">User Guide</span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="primary" id="btn-scan">Scan TOS</button>
+    <button id="btn-export">Export</button>
+    <button id="btn-export-all">Export All ZIP</button>
+    <div class="spacer"></div>
+    <input id="search-input" placeholder="Search scripts..." />
+  </div>
+
+  <div class="main">
+    <div class="script-list">
+      <div class="tabs">
+        <div class="tab active">All</div>
+        <div class="tab">Studies</div>
+        <div class="tab">Strategies</div>
+        <div class="tab">Columns</div>
+        <div class="tab">Scans</div>
+      </div>
+      <div class="entries" id="script-entries"></div>
+    </div>
+
+    <div class="editor-area">
+      <div class="editor-tabs">
+        <div class="tab active">Source</div>
+        <div class="tab">Versions</div>
+        <div class="tab">Dependencies</div>
+      </div>
+      <div id="editor-container"></div>
+    </div>
+
+    <div class="detail-panel" id="detail-panel">
+      <div class="section-title">Script Details</div>
+      <div id="detail-content">
+        <p style="color: var(--text-muted)">Select a script to view details</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <div id="status-left">Phase 1 Feasibility</div>
+    <div id="status-right">Tauri 2.x + Monaco Editor</div>
+  </div>
+
+  <script>
+    // Diagnostic: verify JS runs and Tauri is available
+    window.addEventListener('DOMContentLoaded', function() {
+      var s = document.getElementById('status-left');
+      s.textContent = 'JS OK. ';
+      s.style.color = '#ffffff';
+      s.style.fontSize = '14px';
+      if (window.__TAURI__) {
+        s.textContent += 'Tauri OK. Loading...';
+        window.__TAURI__.core.invoke('get_scripts').then(function(data) {
+          s.textContent = data.length + ' scripts loaded!';
+          document.getElementById('script-count').textContent = data.length + ' scripts';
+        }).catch(function(err) {
+          s.textContent = 'Tauri error: ' + err;
+        });
+      } else {
+        s.textContent += 'NO TAURI API!';
+      }
+    });
+  </script>
+  <script>document.addEventListener('contextmenu', function(e) { e.preventDefault(); });</script>
+  <script src="main.js"></script>
+</body>
+</html>
